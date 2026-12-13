@@ -1,0 +1,17 @@
+.bookings-list { display: grid; gap: 1rem; max-width: 900px; margin: 1.5rem auto; }
+.booking-card { display: grid; gap: 1rem; text-align: left; padding: 1.25rem; border: 1px solid #ddd; border-radius: 10px; }
+.booking-card h3 { margin-top: 0; }
+.booking-card ul { margin: .5rem 0; padding-left: 1.5rem; }
+.booking-card p { margin: .5rem 0; }
+.booking-muted { color: #555; font-size: .9rem; }
+.booking-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.booking-actions button { max-width: 100%; white-space: normal; }
+@media (max-width: 600px) { .booking-card { padding: 1rem; } .booking-actions button { flex: 1 1 100%; } }
+@media (max-width: 600px) {
+  .header { flex-wrap: wrap; gap: .75rem; padding: 1rem; }
+  .header-center { flex-wrap: wrap; gap: .75rem; }
+  .header-right { flex-wrap: wrap; gap: .75rem; min-width: 0; }
+  .search-box input { max-width: calc(100vw - 4rem); }
+  .page-content { box-sizing: border-box; width: 100%; padding: 1rem; }
+  .booking-card { min-width: 0; overflow-wrap: anywhere; }
+}
