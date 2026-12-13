@@ -4,6 +4,9 @@
 
 Tourist Heart helps travellers discover family-run stays and local meals. Hosts can manage their listings and receive booking requests. An AI Trip Planner helps travellers shortlist hosts, while a Photo-to-Listing Assistant helps hosts write listing text from photos.
 
+**Live app:** [https://tourist-heart.onrender.com](https://tourist-heart.onrender.com)
+**GitHub:** [ShubhamKr100/Tourist-Heart](https://github.com/ShubhamKr100/Tourist-Heart)
+
 The app has a React frontend and an Express API (a set of web endpoints that the browser calls). It stores users, listings, bookings, and reviews in MongoDB.
 
 ## 2. Problem and Solution
@@ -48,10 +51,12 @@ MERN names the four main technologies in this app:
 
 ```mermaid
 flowchart LR
-    Browser[React frontend] --> API[Express API on Node.js]
-    API --> DB[(MongoDB records)]
-    API --> Search[MongoDB Atlas Search]
-    Search --> DB
+    Browser[React frontend] --> Vite[Vite]
+    Vite --> API[Express API on Node.js]
+    API --> DB[(MongoDB Atlas)]
+    API --> Search[Atlas Vector Search]
+    Search --> Docs[SearchDocument embeddings]
+    Docs --> DB
     API --> Gemini[Gemini]
     API --> Stripe[Stripe Checkout]
 ```
@@ -84,6 +89,15 @@ Sign in, describe the trip, and choose a host from the shortlist. Then edit date
 A host opens **My Kitchen → Edit Listing → Draft with AI**, chooses up to three saved or uploaded photos, adds optional notes, and selects stay, meal, or both. **Make draft** sends photo bytes to a host-only endpoint and asks Gemini for suggested text. Saved photos must permit browser cross-origin reading; otherwise the host can upload the files. The backend does not fetch arbitrary photo URLs.
 
 The host can edit the draft and uncheck fields they want to keep. **Apply draft to form** only changes selected browser form fields. Suggested tags are shown but are not saved because `HostProfile` has no tags field. The host must confirm price, capacity, amenities, accessibility, and dietary or allergen details. **Save Listing** uses the normal host update route to write MongoDB data; that route calls the existing search-document sync.
+
+### Booking and Stripe verification
+
+1. A signed-in traveller submits a booking request. The backend validates the host, dates, guest limit, selected services, and server-calculated total, then saves it as `Pending`.
+2. The host confirms or cancels the request in **Host Bookings**.
+3. Only a confirmed, unpaid booking can open Stripe Checkout. Before creating the Checkout session, the backend rechecks current host prices and date conflicts.
+4. After Checkout, the frontend sends the session ID to the backend. The backend retrieves the session from Stripe and checks that it is complete and paid, uses INR, has the expected amount, and belongs to the booking and signed-in user. Only then does it set `isPaid`.
+
+Stripe is optional for local development. Without `STRIPE_SECRET_KEY`, Checkout is unavailable. A local build or mocked test is not proof of a real payment.
 
 ## 7. Local Setup
 
